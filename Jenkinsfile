@@ -1,9 +1,7 @@
 pipeline {
     agent any
 
-    triggers {
-        cron('H/2 * * * *')
-    }
+    
 
     tools {
         jdk 'JAVA_HOME'
