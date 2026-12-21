@@ -42,5 +42,11 @@ pipeline {
                 }
             }
         }
+        stage('Deploy with Docker Compose') {
+            steps {
+                sh 'docker compose up -d --build'
+                sh 'docker compose ps'
+            }
+        }
     }
 }

@@ -1,9 +1,10 @@
-version: '3.8'
+name: gestion-projets
 
 services:
   mysql:
     image: mysql:8.0
     container_name: mysql-db
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: devops_db
@@ -11,20 +12,33 @@ services:
       MYSQL_PASSWORD: devops123
     volumes:
       - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - app-network
 
   backend:
     build: ./backend
+    image: 231jmt6418/backend:1.0
     container_name: backend-app
+    restart: on-failure
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/devops_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: devops
+      SPRING_DATASOURCE_PASSWORD: devops123
     ports:
       - "8085:8080"
     networks:
       - app-network
 
   frontend:
+    profiles: ["frontend"]
     build: ./frontend
     container_name: frontend-app
     depends_on:
